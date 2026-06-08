@@ -1,0 +1,219 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+:root {
+  --spotify-black: #000000;
+  --spotify-gray: #b3b3b3;
+  --purple-accent: #a855f7;
+  --border-color: #282828;
+}
+
+/* --- DASAR & RESET --- */
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent !important; /* Wajib transparan agar Electron tidak memblokir desktop */
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* Container utama untuk memosisikan widget di tengah atas */
+.main-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100vw;
+  padding-top: 10px;
+}
+
+/* --- CONTAINER DYNAMIC ISLAND --- */
+.island-container {
+  background: var(--spotify-black);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  transition: border-color 0.3s ease;
+  -webkit-app-region: drag; /* Mengizinkan widget untuk digeser di layar desktop */
+}
+
+.island-container:hover {
+  border-color: #404040;
+}
+
+.state-collapsed {
+  width: 140px;
+  height: 44px;
+  border-radius: 22px;
+}
+
+.state-expanded {
+  width: 360px;
+  height: 120px;
+  border-radius: 28px;
+  padding: 16px;
+}
+
+.pill-content, .tag-content {
+  -webkit-app-region: no-drag;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.img-mini {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%; 
+  margin-left: 10px;
+  object-fit: cover;
+  background-color: #121212;
+}
+
+.mini-viz {
+  margin-left: auto;
+  margin-right: 15px;
+  display: flex;
+  gap: 3px;
+  align-items: flex-end;
+  height: 18px;
+}
+
+.bar {
+  width: 3px;
+  background-color: var(--purple-accent);
+  border-radius: 2px;
+  animation: bounce 0.8s ease-in-out infinite alternate;
+}
+
+.bar.paused {
+  animation: none;
+}
+
+.bar-1 { animation-delay: 0.1s; height: 12px; }
+.bar-2 { animation-delay: 0.4s; height: 16px; }
+.bar-3 { animation-delay: 0.2s; height: 8px; }
+.bar-4 { animation-delay: 0.6s; height: 14px; }
+
+@keyframes bounce {
+  0% {
+    height: 4px;
+  }
+  100% {
+    height: 18px;
+  }
+}
+
+.img-large {
+  width: 88px;
+  height: 88px;
+  border-radius: 12px;
+  object-fit: cover;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  background-color: #121212;
+}
+
+.track-details {
+  flex: 1;
+  margin-left: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  overflow: hidden;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.song-title {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800; 
+  margin: 0;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.artist-name {
+  color: var(--spotify-gray);
+  font-size: 13px;
+  font-weight: 600;
+  margin: 4px 0 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.progress-area {
+  margin-top: auto;
+  width: 100%;
+}
+
+.bar-bg {
+  height: 4px;
+  background: #282828;
+  border-radius: 2px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: #ffffff;
+  width: 0%;
+}
+
+.times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--spotify-gray);
+  font-weight: 600;
+  margin-top: 6px;
+  font-feature-settings: "tnum";
+}
+
+.playback-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.control-btn {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.control-btn:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.control-btn:active {
+  transform: scale(0.95);
+}
+
+.control-btn.play-pause {
+  padding: 10px;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.control-btn.play-pause:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
