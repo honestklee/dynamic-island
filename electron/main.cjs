@@ -21,8 +21,9 @@ function createWindow() {
     hasShadow: false, 
     skipTaskbar: true,
     webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
       nodeIntegration: true,
-      contextIsolation: false,
+      contextIsolation: true,
       webSecurity: false, 
       allowRunningInsecureContent: true,
       experimentalFeatures: true
@@ -49,40 +50,19 @@ function createWindow() {
   return mainWindow;
 }
 
-// Fungsi untuk mengirim media keys ke Spotify (Windows)
-function sendSpotifyCommand(command) {
-  if (process.platform === 'win32') {
-    const powershellCommand = `
-      Add-Type -TypeDefinition @"
-      using System;
-      using System.Runtime.InteropServices;
-      public class MediaKeys {
-        [DllImport("user32.dll")]
-        public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, int dwExtraInfo);
-        
-        public static void SendPlayPause() {
-          keybd_event(0xB3, 0, 0, 0); // VK_MEDIA_PLAY_PAUSE
-          keybd_event(0xB3, 0, 2, 0);
-        }
-        
-        public static void SendNext() {
-          keybd_event(0xB0, 0, 0, 0); // VK_MEDIA_NEXT_TRACK
-          keybd_event(0xB0, 0, 2, 0);
-        }
-        
-        public static void SendPrevious() {
-          keybd_event(0xB1, 0, 0, 0); // VK_MEDIA_PREV_TRACK
-          keybd_event(0xB1, 0, 2, 0);
-        }
+const { execFile } = require('child_process');
+const controllerPath = path.join(__dirname, 'bin/SpotifyController.exe');
+
+function runSpotifyController(args) {
+  return new Promise((resolve, reject) => {
+    execFile(controllerPath, args, (error, stdout, stderr) => {
+      if (error) {
+        reject(error);
+        return;
       }
-"@
-      [MediaKeys]::Send${command}()
-    `;
-    
-    exec(`powershell -Command "${powershellCommand.replace(/\n/g, ' ')}"`, (error) => {
-      if (error) console.error('Error sending Spotify command:', error);
+      resolve(stdout.trim());
     });
-  }
+  });
 }
 
 ipcMain.on('show-window', () => {
@@ -98,15 +78,34 @@ ipcMain.on('hide-window', () => {
 });
 
 ipcMain.on('spotify-play-pause', () => {
-  sendSpotifyCommand('PlayPause');
+  runSpotifyController(['playpause']).catch(err => console.error('Error running playpause:', err));
 });
 
 ipcMain.on('spotify-next', () => {
-  sendSpotifyCommand('Next');
+  runSpotifyController(['next']).catch(err => console.error('Error running next:', err));
 });
 
 ipcMain.on('spotify-previous', () => {
-  sendSpotifyCommand('Previous');
+  runSpotifyController(['prev']).catch(err => console.error('Error running prev:', err));
+});
+
+ipcMain.on('spotify-seek', (event, seconds) => {
+  runSpotifyController(['seek', seconds.toString()]).catch(err => console.error('Error running seek:', err));
+});
+
+ipcMain.handle('get-spotify-status', async () => {
+  try {
+    const output = await runSpotifyController(['status']);
+    return JSON.parse(output);
+  } catch (err) {
+    return { status: 'error', message: err.message };
+  }
+});
+
+ipcMain.on('set-ignore-mouse-events', (event, ignore, options) => {
+  if (mainWindow) {
+    mainWindow.setIgnoreMouseEvents(ignore, options);
+  }
 });
 
 app.whenReady().then(() => {
